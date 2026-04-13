@@ -18,20 +18,39 @@ declare(strict_types=1);
 
 namespace RMSoftware\FeedEngine;
 
+use RMSoftware\FeedEngine\Core\Autoloader;
+use RMSoftware\FeedEngine\Core\Plugin;
+
 defined('ABSPATH') || exit;
 
 /**
  * Main Plugin Class
  * Follows Singleton Pattern for reliability and clean access.
  */
-final class FeedEngine {
-    
-    private static ?FeedEngine $instance = null;
+final class FeedEngine
+{
+    /**
+     * @var string Plugin version.
+     */
+    public const string VERSION = '0.1.0-alpha';
+
+    /**
+     * @var self|null The single instance of the class.
+     */
+    private static ?self $instance = null;
+
+    /**
+     * @var Plugin The orchestrator instance.
+     */
+    public private(set) Plugin $plugin;
 
     /**
      * Get instance of the class.
+     *
+     * @return self
      */
-    public static function getInstance(): FeedEngine {
+    public static function getInstance(): self
+    {
         if (self::$instance === null) {
             self::$instance = new self();
         }
@@ -41,13 +60,78 @@ final class FeedEngine {
     /**
      * Constructor is private to prevent multiple instances.
      */
-    private function __construct() {
-        // Initialization logic will go here
-        add_action('plugins_loaded', [$this, 'init']);
+    private function __construct()
+    {
+        $this->setupAutoloader();
+        $this->initPlugin();
+        $this->registerHooks();
     }
 
-    public function init(): void {
-        // Entry point for hooks and functionality
+    /**
+     * Sets up the custom PSR-4 autoloader.
+     *
+     * @return void
+     */
+    private function setupAutoloader(): void
+    {
+        require_once __DIR__ . '/src/Core/Autoloader.php';
+        
+        $autoloader = new Autoloader(__DIR__ . '/src');
+        $autoloader->register();
+    }
+
+    /**
+     * Initializes the core orchestrator.
+     *
+     * @return void
+     */
+    private function initPlugin(): void
+    {
+        $this->plugin = new Plugin(
+            self::VERSION,
+            __DIR__,
+            plugin_dir_url(__FILE__)
+        );
+
+        add_action('plugins_loaded', [$this->plugin, 'init']);
+    }
+
+    /**
+     * Registers activation and deactivation hooks.
+     *
+     * @return void
+     */
+    private function registerHooks(): void
+    {
+        register_activation_hook(__FILE__, [$this, 'activate']);
+        register_deactivation_hook(__FILE__, [$this, 'deactivate']);
+    }
+
+    /**
+     * Plugin activation routine.
+     *
+     * @return void
+     */
+    public function activate(): void
+    {
+        if (!wp_next_scheduled('fe_scheduled_sync')) {
+            wp_schedule_event(time(), 'hourly', 'fe_scheduled_sync');
+        }
+        flush_rewrite_rules();
+    }
+
+    /**
+     * Plugin deactivation routine.
+     *
+     * @return void
+     */
+    public function deactivate(): void
+    {
+        $timestamp = wp_next_scheduled('fe_scheduled_sync');
+        if ($timestamp !== false) {
+            wp_unschedule_event($timestamp, 'fe_scheduled_sync');
+        }
+        flush_rewrite_rules();
     }
 }
 
