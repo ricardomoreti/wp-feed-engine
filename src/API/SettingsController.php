@@ -147,6 +147,8 @@ final class SettingsController extends WP_REST_Controller
             'max_items_per_feed' => 10,
             'target_category'    => 0,
             'last_sync'          => 0,
+            'cron_enabled'       => 'off',
+            'cron_interval'      => 'hourly',
         ]);
 
         return rest_ensure_response([
@@ -155,6 +157,8 @@ final class SettingsController extends WP_REST_Controller
             'max_items_per_feed' => is_numeric($settings['max_items_per_feed'] ?? null) ? (int) $settings['max_items_per_feed'] : 10,
             'target_category'    => is_numeric($settings['target_category'] ?? null) ? (int) $settings['target_category'] : 0,
             'last_sync'          => is_numeric($settings['last_sync'] ?? null) ? (int) $settings['last_sync'] : 0,
+            'cron_enabled'       => $settings['cron_enabled'] ?? 'off',
+            'cron_interval'      => $settings['cron_interval'] ?? 'hourly',
         ]);
     }
 
@@ -170,6 +174,8 @@ final class SettingsController extends WP_REST_Controller
         $filterKeywords = $request->get_param('filter_keywords');
         $maxItemsPerFeed = (int) $request->get_param('max_items_per_feed');
         $targetCategory = (int) $request->get_param('target_category');
+        $cronEnabled = $request->get_param('cron_enabled') === 'on' ? 'on' : 'off';
+        $cronInterval = sanitize_text_field($request->get_param('cron_interval') ?: 'hourly');
 
         // Sanitização e Deduplicação de URLs
         $sanitizedUrls = [];
@@ -209,9 +215,24 @@ final class SettingsController extends WP_REST_Controller
             'max_items_per_feed' => $maxItemsPerFeed,
             'target_category'    => $targetCategory,
             'last_sync'          => $lastSync,
+            'cron_enabled'       => $cronEnabled,
+            'cron_interval'      => $cronInterval,
         ];
 
         update_option('feed_engine_settings', $newSettings);
+
+        // Lógica de Agendamento
+        if ($cronEnabled === 'off') {
+            wp_clear_scheduled_hook('fe_scheduled_sync');
+        } else {
+            $nextScheduled = wp_next_scheduled('fe_scheduled_sync');
+            $currentSchedule = wp_get_schedule('fe_scheduled_sync');
+
+            if (!$nextScheduled || $currentSchedule !== $cronInterval) {
+                wp_clear_scheduled_hook('fe_scheduled_sync');
+                wp_schedule_event(time(), $cronInterval, 'fe_scheduled_sync');
+            }
+        }
 
         return rest_ensure_response($newSettings);
     }

@@ -52,6 +52,8 @@ document.addEventListener('DOMContentLoaded', function () {
         const filterKeywords = parseTextarea(document.getElementById('filter_keywords').value);
         const maxItemsPerFeed = parseInt(document.getElementById('max_items_per_feed').value, 10) || 10;
         const targetCategory = parseInt(document.getElementById('target_category').value, 10) || 0;
+        const cronEnabled = document.getElementById('cron_enabled').checked ? 'on' : 'off';
+        const cronInterval = document.getElementById('cron_interval').value;
 
         try {
             const response = await fetch(restUrl, {
@@ -64,7 +66,9 @@ document.addEventListener('DOMContentLoaded', function () {
                     feeds_urls: feedsUrls,
                     filter_keywords: filterKeywords,
                     max_items_per_feed: maxItemsPerFeed,
-                    target_category: targetCategory
+                    target_category: targetCategory,
+                    cron_enabled: cronEnabled,
+                    cron_interval: cronInterval
                 })
             });
 
@@ -79,8 +83,15 @@ document.addEventListener('DOMContentLoaded', function () {
             document.getElementById('filter_keywords').value = data.filter_keywords.join('\n');
             document.getElementById('max_items_per_feed').value = data.max_items_per_feed;
             document.getElementById('target_category').value = data.target_category;
+            document.getElementById('cron_enabled').checked = data.cron_enabled === 'on';
+            document.getElementById('cron_interval').value = data.cron_interval;
 
             showNotice('Configurações salvas com sucesso!', 'success');
+            
+            // Recarrega para atualizar o status do switch e o dashboard
+            setTimeout(() => {
+                window.location.reload();
+            }, 1000);
         } catch (error) {
             console.error(error);
             showNotice('Ocorreu um erro ao salvar as configurações.', 'error');

@@ -74,9 +74,7 @@ final class AdminManager
      */
     public function checkCronFailsafe(): void
     {
-        if (!wp_next_scheduled('fe_scheduled_sync')) {
-            wp_schedule_event(time(), 'hourly', 'fe_scheduled_sync');
-        }
+        // Removido o agendamento automático forçado para respeitar a chave liga/desliga
     }
 
     /**
@@ -141,13 +139,17 @@ final class AdminManager
             'max_items_per_feed' => 10,
             'target_category'    => 0,
             'last_sync'          => 0,
+            'cron_enabled'       => 'off',
+            'cron_interval'      => 'hourly',
         ]);
 
         $feedsUrls = is_array($settings['feeds_urls'] ?? null) ? implode("\n", $settings['feeds_urls']) : '';
         $filterKeywords = is_array($settings['filter_keywords'] ?? null) ? implode("\n", $settings['filter_keywords']) : '';
         $maxItemsPerFeed = is_numeric($settings['max_items_per_feed'] ?? null) ? (int) $settings['max_items_per_feed'] : 10;
         $targetCategory = is_numeric($settings['target_category'] ?? null) ? (int) $settings['target_category'] : 0;
-        $lastSync = !empty($settings['last_sync']) ? date_i18n(get_option('date_format') . ' ' . get_option('time_format'), $settings['last_sync']) : 'Nunca';
+        $lastSync = !empty($settings['last_sync']) ? wp_date(get_option('date_format') . ' ' . get_option('time_format'), $settings['last_sync']) : 'Nunca';
+        $cronEnabled = $settings['cron_enabled'] ?? 'off';
+        $cronInterval = $settings['cron_interval'] ?? 'hourly';
 
         // Recupera todas as categorias para o select
         $categories = get_categories(['hide_empty' => false]);
@@ -162,7 +164,12 @@ final class AdminManager
         $activeFeedsCount = is_array($settings['feeds_urls'] ?? null) ? count($settings['feeds_urls']) : 0;
         
         $nextSyncTimestamp = wp_next_scheduled('fe_scheduled_sync');
-        $nextSync = $nextSyncTimestamp ? date_i18n(get_option('date_format') . ' ' . get_option('time_format'), $nextSyncTimestamp) : __('Não agendado', 'feed-engine');
+        
+        if ($cronEnabled === 'off') {
+            $nextSync = '<span style="color: #d63638;">' . __('Monitoramento Pausado', 'feed-engine') . '</span>';
+        } else {
+            $nextSync = $nextSyncTimestamp ? wp_date(get_option('date_format') . ' ' . get_option('time_format'), $nextSyncTimestamp) : __('Não agendado', 'feed-engine');
+        }
 
         // Inclui o template
         include $this->pluginPath . 'templates/admin-settings.php';
