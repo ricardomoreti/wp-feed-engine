@@ -134,6 +134,13 @@ class FeedProcessor
                         $content = preg_replace('/<img[^>]+src=[\'"]' . $escapedUrl . '[\'"][^>]*>/i', '', $content, 1) ?? $content;
                     }
 
+                    // Verifica o tamanho do conteúdo final (sem tags HTML) para evitar rascunhos vazios
+                    $plainContent = wp_strip_all_tags($content);
+                    if (mb_strlen($plainContent) < 50) {
+                        \RMSoftware\FeedEngine\Core\Logger::addLog("Post ignorado por falta de conteúdo: {$title} ({$link})", 'error');
+                        continue;
+                    }
+
                     // Envolve o conteúdo limpo na div de legibilidade
                     $wrappedContent = '<div class="fe-content-wrapper">' . $content . '</div>';
                     
