@@ -16,12 +16,12 @@ final class Logger
     /**
      * @var string A chave da option no banco de dados.
      */
-    private const string OPTION_KEY = 'feed_engine_logs';
+    private const OPTION_KEY = 'feed_engine_logs';
 
     /**
      * @var int O número máximo de logs a serem mantidos.
      */
-    private const int MAX_LOGS = 20;
+    private const MAX_LOGS = 20;
 
     /**
      * Adiciona um novo log ao histórico.

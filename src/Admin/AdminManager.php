@@ -16,12 +16,32 @@ final class AdminManager
     /**
      * @var string Caminho absoluto do plugin.
      */
-    public private(set) string $pluginPath;
+    private readonly string $pluginPath;
 
     /**
      * @var string URL base do plugin.
      */
-    public private(set) string $pluginUrl;
+    private readonly string $pluginUrl;
+
+    /**
+     * Retorna o caminho absoluto do plugin.
+     *
+     * @return string
+     */
+    public function getPluginPath(): string
+    {
+        return $this->pluginPath;
+    }
+
+    /**
+     * Retorna a URL base do plugin.
+     *
+     * @return string
+     */
+    public function getPluginUrl(): string
+    {
+        return $this->pluginUrl;
+    }
 
     /**
      * Construtor do AdminManager.

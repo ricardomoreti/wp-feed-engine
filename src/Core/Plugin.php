@@ -17,22 +17,62 @@ final class Plugin
     /**
      * @var string The plugin version.
      */
-    public private(set) string $version;
+    private readonly string $version;
 
     /**
      * @var string The absolute path to the plugin directory.
      */
-    public private(set) string $pluginPath;
+    private readonly string $pluginPath;
 
     /**
      * @var string The URL to the plugin directory.
      */
-    public private(set) string $pluginUrl;
+    private readonly string $pluginUrl;
 
     /**
      * @var array<string, mixed> The plugin settings.
      */
-    public private(set) array $settings;
+    private array $settings;
+
+    /**
+     * Get the plugin version.
+     *
+     * @return string
+     */
+    public function getVersion(): string
+    {
+        return $this->version;
+    }
+
+    /**
+     * Get the absolute path to the plugin directory.
+     *
+     * @return string
+     */
+    public function getPluginPath(): string
+    {
+        return $this->pluginPath;
+    }
+
+    /**
+     * Get the URL to the plugin directory.
+     *
+     * @return string
+     */
+    public function getPluginUrl(): string
+    {
+        return $this->pluginUrl;
+    }
+
+    /**
+     * Get the plugin settings.
+     *
+     * @return array<string, mixed>
+     */
+    public function getSettings(): array
+    {
+        return $this->settings;
+    }
 
     /**
      * Constructor.
