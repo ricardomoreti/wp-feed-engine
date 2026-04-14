@@ -5,7 +5,7 @@
  * Description:       Ingestão automatizada de feeds RSS com filtragem inteligente por palavras-chave.
  * Version:           0.1.0-alpha
  * Requires at least: 6.4
- * Requires PHP:      8.4
+ * Requires PHP:      8.2
  * Author:            Ricardo Moreti
  * Author URI:        https://rmsoftware.com.br
  * License:           GPL v2 or later
@@ -32,7 +32,7 @@ final class FeedEngine
     /**
      * @var string Plugin version.
      */
-    public const string VERSION = '0.1.0-alpha';
+    public const VERSION = 'v1.0.0';
 
     /**
      * @var self|null The single instance of the class.
@@ -42,7 +42,17 @@ final class FeedEngine
     /**
      * @var Plugin The orchestrator instance.
      */
-    public private(set) Plugin $plugin;
+    private Plugin $plugin;
+
+    /**
+     * Get the orchestrator instance.
+     *
+     * @return Plugin
+     */
+    public function getPlugin(): Plugin
+    {
+        return $this->plugin;
+    }
 
     /**
      * Get instance of the class.

@@ -1,12 +1,12 @@
 # Feed Engine - Project Rules
 
 ## Technical Stack
-- PHP 8.4+ (Strict Types always).
+- PHP 8.2+ (Strict Types always).
 - WordPress 7.0 Coding Standards.
 - Namespacing: `RMSoftware\FeedEngine`.
 
 ## Coding Guidelines
-1. **Modern PHP:** Use PHP 8.4 features like asymmetric visibility (e.g., `public private(set) string $status`) where appropriate.
+1. **Modern PHP:** Use PHP 8.2 features like readonly properties where appropriate.
 2. **Security:** Every PHP file MUST start with `defined('ABSPATH') || exit;`.
 3. **Architecture:** Maintain a Singleton pattern for the main plugin class. Use Dependency Injection where possible for classes inside `src/`.
 4. **Hooks:** Use specialized classes to manage WordPress hooks (Actions/Filters).
