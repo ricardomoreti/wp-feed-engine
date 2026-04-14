@@ -9,12 +9,22 @@
  * @var array  $categories      Array de objetos WP_Term (categorias).
  * @var string $lastSync        Data da última sincronização formatada.
  * @var array  $logs            Array contendo os últimos logs de atividade.
- * @var int    $totalImported   Total de posts importados.
+     * @var int    $totalImported   Total de posts importados.
  * @var int    $activeFeedsCount Número de feeds ativos.
  * @var string $nextSync        Data/Hora da próxima sincronização.
+ * @var string $cronEnabled     Status do monitoramento ('on' ou 'off').
+ * @var string $cronInterval    Intervalo do cron.
  */
 defined('ABSPATH') || exit;
 ?>
+<style>
+    .fe-switch { position: relative; display: inline-block; width: 50px; height: 24px; }
+    .fe-switch input { opacity: 0; width: 0; height: 0; }
+    .fe-slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .4s; border-radius: 24px; }
+    .fe-slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px; background-color: white; transition: .4s; border-radius: 50%; }
+    input:checked + .fe-slider { background-color: #2271b1; }
+    input:checked + .fe-slider:before { transform: translateX(26px); }
+</style>
 <div class="wrap">
     <h1><?php esc_html_e('Feed Engine Settings', 'feed-engine'); ?></h1>
 
@@ -30,7 +40,7 @@ defined('ABSPATH') || exit;
         </div>
         <div style="background: #fff; border: 1px solid #ccd0d4; padding: 15px; border-left: 4px solid #d63638; border-radius: 4px; flex: 1;">
             <h3 style="margin: 0 0 5px 0; color: #50575e; font-size: 14px;"><?php esc_html_e('Próxima Sincronização', 'feed-engine'); ?></h3>
-            <p style="margin: 0; font-size: 16px; font-weight: 600; color: #1d2327; line-height: 1.5;"><?php echo esc_html($nextSync); ?></p>
+            <p style="margin: 0; font-size: 16px; font-weight: 600; color: #1d2327; line-height: 1.5;"><?php echo wp_kses_post($nextSync); ?></p>
         </div>
     </div>
 
@@ -42,6 +52,34 @@ defined('ABSPATH') || exit;
     <form id="feed-engine-settings-form" method="post" action="">
         <table class="form-table" role="presentation">
             <tbody>
+                <tr>
+                    <th scope="row">
+                        <label for="cron_enabled"><?php esc_html_e('Status do Monitoramento', 'feed-engine'); ?></label>
+                    </th>
+                    <td>
+                        <label class="fe-switch">
+                            <input type="checkbox" name="cron_enabled" id="cron_enabled" <?php checked($cronEnabled, 'on'); ?>>
+                            <span class="fe-slider"></span>
+                        </label>
+                        <span style="margin-left: 10px; vertical-align: super;">
+                            <?php echo $cronEnabled === 'on' ? esc_html__('Habilitado', 'feed-engine') : esc_html__('Desabilitado', 'feed-engine'); ?>
+                        </span>
+                    </td>
+                </tr>
+                <tr>
+                    <th scope="row">
+                        <label for="cron_interval"><?php esc_html_e('Frequência de Verificação', 'feed-engine'); ?></label>
+                    </th>
+                    <td>
+                        <select name="cron_interval" id="cron_interval">
+                            <option value="15min" <?php selected($cronInterval, '15min'); ?>><?php esc_html_e('A cada 15 minutos', 'feed-engine'); ?></option>
+                            <option value="30min" <?php selected($cronInterval, '30min'); ?>><?php esc_html_e('A cada 30 minutos', 'feed-engine'); ?></option>
+                            <option value="hourly" <?php selected($cronInterval, 'hourly'); ?>><?php esc_html_e('A cada 1 hora', 'feed-engine'); ?></option>
+                            <option value="12hours" <?php selected($cronInterval, '12hours'); ?>><?php esc_html_e('A cada 12 horas', 'feed-engine'); ?></option>
+                            <option value="daily" <?php selected($cronInterval, 'daily'); ?>><?php esc_html_e('Diário', 'feed-engine'); ?></option>
+                        </select>
+                    </td>
+                </tr>
                 <tr>
                     <th scope="row">
                         <label for="feeds_urls"><?php esc_html_e('URLs dos Feeds', 'feed-engine'); ?></label>
@@ -69,7 +107,7 @@ defined('ABSPATH') || exit;
                         <label for="max_items_per_feed"><?php esc_html_e('Limite por Feed', 'feed-engine'); ?></label>
                     </th>
                     <td>
-                        <input type="number" name="max_items_per_feed" id="max_items_per_feed" value="<?php echo esc_attr((string)$maxItemsPerFeed); ?>" class="small-text" min="1" step="1">
+                        <input type="number" name="max_items_per_feed" id="max_items_per_feed" value="<?php echo esc_attr((string)$maxItemsPerFeed); ?>" class="small-text" min="1" step="1" style="margin-top: 5px; margin-bottom: 5px;">
                         <p class="description">
                             <?php esc_html_e('Número máximo de posts a importar de cada feed por execução.', 'feed-engine'); ?>
                         </p>

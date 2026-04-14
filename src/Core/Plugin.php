@@ -166,8 +166,32 @@ final class Plugin
      */
     private function setupHooks(): void
     {
+        add_filter('cron_schedules', [$this, 'registerCustomCronIntervals']);
         add_action('fe_scheduled_sync', [$this, 'handleCronSync']);
         add_action('wp_enqueue_scripts', [$this, 'enqueueFrontendScripts']);
+    }
+
+    /**
+     * Registers custom cron intervals.
+     *
+     * @param array<string, array<string, string|int>> $schedules
+     * @return array<string, array<string, string|int>>
+     */
+    public function registerCustomCronIntervals(array $schedules): array
+    {
+        $schedules['15min'] = [
+            'interval' => 900,
+            'display'  => __('A cada 15 minutos', 'feed-engine'),
+        ];
+        $schedules['30min'] = [
+            'interval' => 1800,
+            'display'  => __('A cada 30 minutos', 'feed-engine'),
+        ];
+        $schedules['12hours'] = [
+            'interval' => 43200,
+            'display'  => __('A cada 12 horas', 'feed-engine'),
+        ];
+        return $schedules;
     }
 
     /**
